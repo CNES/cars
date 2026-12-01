@@ -1,3 +1,5 @@
+.. _orchestrator_concept:
+
 ============
 Orchestrator
 ============
@@ -5,270 +7,86 @@ Orchestrator
 .. role:: raw-html(raw)
    :format: html
 
-:raw-html:`<h1>Orchestrator</h1>`
 
-
-
-**Goals**
-
+Goals
+-----
 
 The *orchestrator* is the central element of CARS concepts.
-Its role is to ensure the communication between the *computing technology*, the *applications* and the *CarsDatasets*.
+It is the component that executes the computations declared by the *applications* on any given *computing technology*, and manages the results and intermediate values available in *CarsDatasets*.
 
-**Details**
+Applications never run heavy computations directly: they declare tasks (one per tile of a *CarsDataset*) and register the *CarsDatasets* they want to keep.
+The *orchestrator* then runs these tasks on the *cluster*, receives the computed tiles and saves them, stores them in memory, or discards them.
+It also retries tiles that were not computed correctly when needed, collects the metadata given by the applications, monitors the progress of the tiles, and cleans up temporary files or folders at the end of the run.
 
 
-The *orchestrator* is unique and instantiated for each pipeline:
+Details
+-------
 
+The *orchestrator* is unique and can be instantiated for each pipeline:
 
 .. sourcecode:: python
 
-        with orchestrator.Orchestrator(distributed_conf=distributed_conf) as cars_orchestrator:
+        with orchestrator.Orchestrator(orchestrator_conf=orchestrator_conf) as orchestrator:
 
+The execution of computations is split in two phases:
 
-It is mainly composed of:
+1. **Declaration:** applications create tasks with the *cluster*, and register their *CarsDatasets* through the ``add_to_*_lists`` functions 
+of the *orchestrator* (``add_to_save_lists``, ``add_to_replace_lists`` and ``add_to_compute_lists``). 
+They tell the *orchestrator* what to do with the tiles once computed: save them to disk, put them back in the *CarsDataset*, or only compute them.
 
-* a *cluster*
-* a *CarsDatasetRegistry*
-* a dictionary, later saved in a json output file, containing information given by applications
+2. **Computation:** the tasks are actually run when a *breakpoint* is reached, whether manually or automatically.
 
-.. tabs::
+.. note::
 
-    .. tab:: Cluster
+    **Breakpoint:** ``orchestrator.breakpoint()`` computes everything that has been registered since the previous breakpoint: the *orchestrator* submits the declared tasks to the *cluster*,
+    saves or replaces each tile as soon as it is received, and then empties the registries.
+    Pipelines place breakpoints where a result is needed in the main process, for example to create a new parallelization tiling if the next step requires new margins or a different resolution.
+    A last breakpoint is automatically triggered when leaving the ``with`` block, before the *cluster* is closed and temporary files are removed.
+    In ``sequential`` mode, tasks are run at declaration time.
 
-        .. _cluster:
+An Orchestrator's main components are:
 
-        **Cluster**
+.. toctree::
+   :hidden:
+   :maxdepth: 2
 
+   cluster
+   registries
 
-        The cluster is the component managing access to all the threads available to CARS for its calculations.
+* the :ref:`Cluster <cluster_concept>`: how tasks are declared, scheduled and executed.
+* the :ref:`Registries <registries_concept>`: how computed tiles are saved or kept.
+* a dictionary, saved by default to ``metadata.yaml`` containing information given by applications
 
-        .. sourcecode:: python
 
-            class AbstractCluster(metaclass=ABCMeta):
+Progress tracking
+-----------------
 
+The *orchestrator* also reports the progress of the computations to the ``ProgressTree``, which drives the progress bars displayed in the terminal.
+The *orchestrator* does not know the pipelines: it only counts tiles, and the ``ProgressTree`` turns these counts into a weighted progress.
 
-                ...
+**Declaration by the pipelines**
 
-                @abstractmethod
-                def create_task(self, func, nout=1):
-                    """
-                    Create task
+A pipeline registers its work in the ``ProgressTree`` before computing anything: it creates a pipeline (``begin_pipeline``), which has one progress bar, then registers *tasks* under it (``register_task``).
+Each task has a ``weight``, its share of the pipeline bar, and ``expected_runs``, the number of times (full batches) the *orchestrator* is expected to compute it.
 
-                    :param func: function
-                    :param nout: number of outputs
-                    """
+Before computing a step, the pipeline associates it with the *orchestrator* through ``orchestrator.set_target_task(task_id)``:
 
-                @abstractmethod
-                def start_tasks(self, task_list):
-                    """
-                    Start all tasks
+.. sourcecode:: python
 
-                    :param task_list: task list
-                    """
+    # applications declare their tasks, then a breakpoint computes them
+    self.cars_orchestrator.set_target_task(self.task_ids["disparity_to_depth_maps"])
 
-                @abstractmethod
-                def future_iterator(self, future_list):
-                    """
-                    Iterator, iterating on computed futures
+**Counting and reporting by the orchestrator**
 
-                    :param future_list: future_list list
-                    """
+When a *breakpoint* computes the declared tasks (via ``compute_futures``), if a target task is set, the *orchestrator* sends the following events with ``ProgressTree.notify``:
 
+* ``started``, with the total number of tiles to compute (the number of *future* objects returned by ``cluster.start_tasks``)
+* ``progressed``, any time a tile is received from ``cluster.future_iterator``, whether or not it failed
+* ``retries``, with the number of tiles that were not computed during the first pass. The progress is pushed back by the share of these tiles, as they are computed again
+* ``failed``, with the number of tiles that still were not computed after the retry, when the pipeline goes on without them
+* ``completed``, at the end of the computation
 
+The progress of a task is the fraction of tiles received, multiplied by its ``weight`` divided by its ``expected_runs``. A task computed in several breakpoints (several runs) fills its share step by step.
+When a task is completed, its share is filled completely, and the pipeline is completed once all its tasks have completed their expected runs.
+If no target task is set or no ``ProgressTree`` is available, the notifications are just skipped.
 
-         The two main functions are:
-
-        * `create_task` to declare a task to the cluster. It returns a `delayed` object.
-        * `start_tasks` to compute each task that has been declared.
-        * `future_iterator`: iterate over the `future` objects
-
-        There are already 3 plugins, each one representing a mode:
-
-        * *dask*
-
-           * *local_dask*
-           * *pbs_dask*
-           * *slurm_dask*
-
-        * *mp* (for mutliprocessing)
-        * *sequential* : (note: in this mode, `delayed` objects do not exist. They will instead directly be of type `Xarray.dataset` or `Panda.Dataframe`)
-
-        .. tabs::
-
-            .. tab:: Multiprocessing Cluster
-
-                .. include:: cluster_mp.rst
-
-            .. tab:: Dask Cluster
-
-            .. tab:: Sequential Cluster
-
-
-    .. tab:: Registries
-
-        The *CarsDatasetRegistry* is a class that enables the management of the list of *CarsDatasets* that the user wants to save.
-        It is mainly composed of:
-
-        * a registry *CarsDataset* list
-        * an id associated to each registered *CarsDataset*
-
-        There are some functions that allow a user to:
-
-        * Add new *CarsDataset* to registry
-        * Obtain an ID for a CarsDataset
-        * Find a *CarsDataset* from an ID
-        * Manage saving tile by tile (i.e future by future, related to `dask` terms), by using the `SingleCarsDatasetSaver` that wraps `CarsDataset` save functions.
-
-
-        .. tabs::
-
-            .. tab:: Saver Registry
-                WIP
-            .. tab:: Replacer Registry
-                WIP
-            .. tab:: Unseen Registry
-                WIP
-            .. tab:: Compute Registry
-
-                WIP
-
-        **How it works**
-
-
-        1. Instantiate *orchestrator* before every pipeline with a configuration file that defines cluster mode and output directory
-
-        .. sourcecode:: python
-
-                with orchestrator.Orchestrator(distributed_conf=distributed_conf) as cars_orchestrator:
-
-
-        *Cluster* and *CarsDatasetRegistry* are created
-
-        .. sourcecode:: python
-
-            def __init__(self, distributed_conf=None):
-
-                """
-                Init function of Orchestrator.
-                Creates Cluster and Registry for CarsDatasets
-
-                :param distributed_conf: configuration of distribution
-                """
-
-                # out_dir
-                self.out_dir = None
-                if "out_dir" in distributed_conf:
-                    self.out_dir = distributed_conf["out_dir"]
-                else:
-                    logging.error("No out_dir defined")
-
-                self.nb_workers = 1
-                if "nb_workers" in distributed_conf:
-                    self.nb_workers = distributed_conf["nb_workers"]
-
-                # init cluster
-                self.cluster = AbstractCluster(  # pylint: disable=E0110
-                    distributed_conf
-                )
-
-                # init CarsDataset savers registry
-                self.cars_ds_savers_registry = CarsDatasetsRegistry()
-
-                # init saving lists
-                self.cars_ds_list = []
-
-                # outjson
-                self.out_json = {}
-
-
-        2. *Orchestrator* is used in every applications which can add *CarsDataset* to save (*orchestrator* interacts with *CarsDatasetRegistry*)
-
-        .. sourcecode:: python
-
-            def add_to_save_lists(
-                self, file_name, tag, cars_ds, dtype="float32", nodata=0
-            ):
-                """
-                Save file to list in order to be saved later
-
-                :param file_name: file name
-                :param tag: tag
-                :param cars_ds: cars dataset to register
-                """
-
-                self.cars_ds_savers_registry.add_file_to_save(
-                    file_name, cars_ds, tag=tag, dtype=dtype, nodata=nodata
-                )
-
-                if cars_ds not in self.cars_ds_list:
-                    self.cars_ds_list.append(cars_ds)
-
-
-        3. *Orchestrator* can be used to obtain *CarsDataset* ID (see application)
-
-        .. sourcecode:: python
-
-            def get_saving_infos(self, cars_ds_list):
-                """
-                Get saving infos of given cars datasets
-
-                :param cars_ds_list: list of cars datasets
-                :type cars_ds_list: list[CarsDataset]
-
-                :return : list of saving infos
-                :rtype: list[dict]
-                """
-
-                saving_infos = []
-
-                for cars_ds in cars_ds_list:
-                    saving_infos.append(
-                        self.cars_ds_savers_registry.get_saving_infos(cars_ds)
-                    )
-
-                return saving_infos
-
-        4. At the end of the pipeline, the `__exit__` function is called automatically. It computes all `delayed` needed for saving *CarsDataset*
-        using `cluster.start_tasks` function` that returns `future` objects.
-        And the `save` function of *CarsDatasetRegistry* is called for saving by iterating on `future` objects.
-
-        .. sourcecode:: python
-
-            def __exit__(self, exc_type, exc_value, traceback):
-                """
-                Function run on exit.
-
-                Compute cluster tasks, save futures to be saved, and cleanup cluster
-                and files
-
-                """
-
-                # run compute and save files
-                logging.info("Compute delayed ...")
-                # Flatten to list
-                delayed_objects = flatten_object(
-                    self.cars_ds_savers_registry.get_cars_datasets_list()
-                )
-
-                # Compute delayed
-                future_objects = self.cluster.start_tasks(delayed_objects)
-
-                # Save objects when they are computed
-                logging.info("Wait for futures results ...")
-                pbar = tqdm(total=len(future_objects), desc="Processing Futures ...")
-                for future_obj in tqdm(self.cluster.future_iterator(future_objects)):
-                    # get corresponding CarsDataset and save tile
-                    if future_obj is not None:
-                        self.cars_ds_savers_registry.save(future_obj)
-                    else:
-                        logging.debug("None tile : not saved")
-                    pbar.update()
-
-                # close files
-                logging.info("Close files ...")
-                self.cars_ds_savers_registry.cleanup()
-
-                # close cluster
-                logging.info("Close cluster ...")
-                self.cluster.cleanup()

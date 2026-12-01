@@ -3,34 +3,50 @@
 .. role:: raw-html(raw)
    :format: html
 
+===================
 Software conception
-========================
+===================
 
+The overall CARS pipeline has already been described on the :ref:`Technical Foundations <technical_foundations>` section. 
+This section focuses on the core mechanisms of CARS. 
 
+The main concepts and their interactions can be described with the following diagram. 
+The diagram shows a simplified execution of the core CARS pipeline : surface_modeling. 
+It focuses on the way data is computed.
+The diagram follows two steps of a CARS run : initialisation and computing.
 
-CARS design aims a modular and customizable framework for multiview 3d reconstruction.
-This design is organized around key concepts described in this section.
+**Initialisation**
 
-.. warning::
+At first, CARS launches the :ref:`pipeline <pipeline_concept>`. The pipeline creates all required :ref:`applications <application>` 
+and the :ref:`orchestrator <orchestrator_concept>`. 
 
-    Under construction with CARS design evolution.
+Then the pipeline run the applications sequentially. Every application is executed in a short time because **the main tasks 
+don't run during this step : they are given to the orchestrator to be executed later.**
 
+The structure of the result is initialised with a :ref:`CarsDataset <cars_dataset>` : it already has the accurate size and 
+metadata but is empty for now. The last application requests to the orchestrator to have its CarsDataset saved in a file 
+when it is computed. This request is saved in the registry of the orchestrator.
 
-The CARS framework can be introduced by the following diagram:
-
-.. figure:: ../../images/design_overview.png
+.. figure:: ../../images/cars_architecture_overview_init.png
     :align: center
     :alt: Cars Framework
 
-This section presents one by one the CARS key concepts and their interaction.
+**Execution**
 
-    * cars_dataset Input and output object of an application. Contains a calculated and potentially tiled data.
-    * application: Algorithmic methods that takes
-    * pipeline: sequence of applications to be processed.
-    * Orchestrator: It instantiates and interfaces with the cluster to which it provides the tasks to be processed. It is responsible for writing the data calculated by the cluster on the fly.
-    * plugin: library or external tools providing specific 3d functions. Under heavy reconstruction !
-    * **Pipeline**: A chain of applications ( 3d reconstruction steps) from input to output with intermediate data (CarsDataset) controlled by orchestrator;
+When the pipeline finish (at the beginning of CARS run), it gives a signal to the orchestrator to start computing delayed tasks.
+The orchestrator asks the registry what needs to be computed. The registry asks the cluster to fill the final CarsDataset 
+(in ground geomtry). The cluster identifies the needed task as rasterisation. Then it builds a graph of all dependant 
+tasks : triangulation which depends on dense_matching which depends on resampling.
 
+Then the tasks can begin and are distributed on all available workers. A delayed task is launched everytime a core is available and
+their dependant tasks are done.
+
+.. figure:: ../../images/cars_architecture_overview_execution.png
+    :align: center
+    :alt: Cars Framework
+
+
+The following pages detail one by one the CARS key concepts : 
 
 
 .. toctree::
@@ -38,17 +54,6 @@ This section presents one by one the CARS key concepts and their interaction.
    :maxdepth: 1
 
    application
-   carsdataset
    pipeline
    orchestrator
-
-
-:raw-html:`<h1>Interaction between concepts</h1>`
-
-
-
-Now that all the concepts have been presented in details, we can draw a more technical diagram:
-
-.. figure:: ../../images/orchestrator_app_cluster_dataset.png
-    :align: center
-    :alt: Overview concepts details
+   carsdataset
