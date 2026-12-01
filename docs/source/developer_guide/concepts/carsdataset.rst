@@ -1,15 +1,11 @@
+.. _cars_dataset:
+
 ===========
 CarsDataset
 ===========
 
-.. _cars_dataset:
-
-
 .. role:: raw-html(raw)
    :format: html
-
-:raw-html:`<h1>CarsDataset</h1>`
-
 
 
 **Goals**
