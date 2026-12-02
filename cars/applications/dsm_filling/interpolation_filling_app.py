@@ -32,7 +32,6 @@ from json_checker import Checker, Or
 from pyproj import CRS
 from rasterio.windows import Window
 from rasterio.windows import transform as row_col_to_coords
-from scipy import ndimage
 from shapely import Polygon
 
 import cars.orchestrator.orchestrator as ocht
@@ -287,8 +286,6 @@ def interpolation_filling_wrapper(  # pylint: disable=R0917 # noqa: C901
         window_transform = row_col_to_coords(rasterio_window, in_dsm.transform)
 
     dsm_valid_mask = dsm_mask != 0
-    inside_contour_mask = ndimage.binary_fill_holes(dsm_valid_mask)
-    outside_contour_mask = ~inside_contour_mask
 
     roi_raster = np.ones(dsm.shape, dtype=np.uint8)
 
@@ -351,9 +348,6 @@ def interpolation_filling_wrapper(  # pylint: disable=R0917 # noqa: C901
 
             combined_mask = np.logical_or(combined_mask, filling_mask)
 
-    # Keep only targets inside DSM contour to preserve true outside nodata.
-    combined_mask = np.logical_and(combined_mask, inside_contour_mask)
-
     filled_dsm = dsm.copy()
     if np.any(combined_mask) and np.any(
         np.logical_and(dsm_valid_mask, ~combined_mask)
@@ -366,13 +360,11 @@ def interpolation_filling_wrapper(  # pylint: disable=R0917 # noqa: C901
             max_search_distance=max(dsm.shape),
         )
 
-    if dsm_nodata is not None:
-        filled_dsm[outside_contour_mask] = dsm_nodata
-    else:
-        filled_dsm[outside_contour_mask] = dsm[outside_contour_mask]
+    final_dsm = dsm.copy()
+    final_dsm[combined_mask] = filled_dsm[combined_mask]
 
     data = {
-        "interpolation_filled_dsm": (["row", "col"], filled_dsm),
+        "interpolation_filled_dsm": (["row", "col"], final_dsm),
     }
     coords = {
         "row": np.arange(dsm.shape[0]),
