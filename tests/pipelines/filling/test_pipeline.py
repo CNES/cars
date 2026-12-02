@@ -85,7 +85,7 @@ def test_pipeline_filling_end2end_global():
             "interpolate_from_borders": 2,
             "fill_with_endogenous_dem": 1,
             "fill_with_geoid": 3,
-            "interpolation": ["mismatch"],
+            "interpolation": ["mismatch", "empty_cell"],
         }
 
         input_conf["subsampling"] = {"advanced": {"resolutions": [1]}}
