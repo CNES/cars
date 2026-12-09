@@ -1,5 +1,28 @@
 # Changelog
 
+
+## 1.3.2 Bugfix release (December 2026)
+
+### Added 
+
+ - Add DSM merging overlap statistics to metadata [#1490]
+
+### Changed
+
+ - Use Pandora to locally normalize ambiguity [#1442]
+ - Improve software conception documentation [#1459]
+
+### Fixed
+
+ - Fix geoid reprojection for negative longitudes [#1355]
+ - Fix duplicates on profiling logs [#1484]
+ - Remove geotransform of input image if it contains CRS [#1471]
+ - New method to find optimal initial elevation [#1488]
+ - Normalize longitudes and latitudes before filling to avoid floating-point precision loss [#1473]
+ - Do not use binary_fill_holes in interpolation dsm filling app [#1501]
+ - Fix errors in configuration examples in the documentation
+
+
 ## 1.3.1 Bugfix release (November 2026)
 
 ### Added 
@@ -13,6 +36,7 @@
  - Properly handle local / transformed pixel coordinates in extract roi [#1466]
  - Improve ROI examples readability [#1469]
  - Use the correct extent when creating the invalidity mask [#1472] 
+
 
 ## 1.3.0 Point cloud refinement guided by monocular geometry estimation (October 2026)
 
@@ -119,6 +143,7 @@
  - Robustification of filling pipeline configuration check [#1328]
  - Fix bug when several surface modeling steps are skipped
 
+
 ## 1.0.1 Bugfix release (March 2026)
 
 ### Fixed
@@ -133,6 +158,7 @@
 - Fix deactivation of tie points in the configuration [#1304]
 - Fix security vulnerabilities [#1292]
 - Fix warning for Bulldozer configuration [#1316]
+
 
 ## 1.0.0 CARS 1.0 (January 2026)
 
@@ -197,6 +223,7 @@
 - Fix bug on very high and low latitudes. [#1095]
 - Espg not in texture.tif. [#1190]
 
+
 ## 0.12.3  Bugfix release (October 2025)
 
 - Robustify pandora tile size computation [#1221]
@@ -212,6 +239,7 @@
 - Cleanup sequential orchestrator [#1123].
 - Fix missing tiles in auxiliary filling outputs [#1061].
 - Fix classification fusion artifacts in dense matching [#1109].
+
 
 ## 0.12.0  Improving Dem generations (June 2025)
 
@@ -250,6 +278,7 @@
 - Small components filtering activated by default [#1090].
 - Robustify Pandora Sparse Matching. 
 
+
 ## 0.11.0  Improving Disparity ranges (March 2025)
 
 ### Added
@@ -278,7 +307,6 @@
 - Removal of point cloud outlier filtering after point cloud fusion.
 - Update Pandora version [#918].
 - Update Bulldozer version [#1012].
-
 
 ### Fixed
 
