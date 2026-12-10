@@ -1,0 +1,18 @@
+---
+pipeline:
+  - subsampling
+  - surface_modeling
+  - tie_points
+  - formatting
+
+monocular:
+  advanced:
+    activated: false
+
+input:
+  sensors:
+    img1: /path_to_img1
+    img2: /path_to_img2
+
+output:
+  directory: out_no_monocular/

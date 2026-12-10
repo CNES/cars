@@ -9,7 +9,7 @@ image. To correct the epipolar projection if needed, this pipeline can call :ref
 Allowed inputs
 --------------
 
-Surface modeling takes `Sensor image pairs` as well as (optionally) an `Initial elevation` as inputs, as explained in the :ref:`input <input>` section. If provided, this pipeline will make use of the `regularization mask` of the sensor images given.
+Surface modeling takes `Sensor image pairs` as well as (optionally) an `Initial elevation` as inputs, as explained in the :ref:`input <input>` section.
 
 This pipeline has specific inputs **when used directly** : it can take a `Low res DSM`.
 It can be specified in the ``input`` field :
@@ -25,7 +25,7 @@ It can be specified in the ``input`` field :
       - The DSM used to reconstruct a disparity range apriori  
       - str
 
-If running the meta pipeline, the Low res DSM is typically set to be the previous resolution's DSM.
+If running the default pipeline, the Low res DSM is typically set to be the previous resolution's DSM.
 It makes it so locally, the disparity range to go through is very small, significantly lowering the computation time and memory used.
 
 .. include-cars-config:: ../../example_configs/pipeline/surface_modeling_low_res_dsm
@@ -66,21 +66,13 @@ Advanced Parameters
       - bool
       - False
     * - keep_low_res_dir
-      - Save intermediate data for all applications inside this pipeline.
+      - Keep intermediate data for lower resolutions.
       - bool
-      - False
+      - Value of save_intermediate_data
     * - geometry_plugin
       - Name of the geometry plugin to use and optional parameters (see :ref:`geometry plugin <geometry_plugin>`)
       - str or dict
       - "SharelocGeometry"
-    * - land_cover_map
-      - A global classification map used to choose the optimal configuration for dense matching
-      - str
-      - "global_land_cover_map.tif"
-    * - classification_to_configuration_mapping
-      - A JSON file that maps each class of the global classification map to a corresponding Pandora configuration
-      - str
-      - "config_mapping.json"
     * - use_sensor_disp
       - A flag to indicate whether to use sensor disparity with n lines of sight triangulation
       - bool
@@ -100,9 +92,9 @@ Advanced Parameters
 Keep low res dir
 ^^^^^^^^^^^^^^^^
 
-    The `keep_low_res_dir` parameter flag can be used to specify that you would like the intermediate DSMs to be saved in their respective directory, when using the meta pipeline.
+    The `keep_low_res_dir` parameter flag can be used to specify that you would like the intermediate DSMs to be saved in their respective directory, when using the default pipeline.
 
-    By default, since `keep_low_res_dir` is true, you will find the intermediate DSMs in `intermediate_res/out_res{resolution_value}/dsm`.
+    When `keep_low_res_dir` is enabled, you will find the intermediate DSMs in `intermediate_res/out_res{resolution_value}/dsm`.
     If `save_intermediate_data` was enabled for an application of an intermediate resolution, those results will be found in `intermediate_res/out_res{resolution_value}/dump_dir`.
 
     The following example disables the saving of the outputs of all intermediate resolutions:

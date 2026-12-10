@@ -3,4 +3,4 @@ subsampling:
     sensors_subsampling:
       method: "rasterio"
       tile_size: 500
-      interpolate_image: bicubic
+      interpolator_image: cubic

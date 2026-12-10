@@ -1,0 +1,6 @@
+surface_modeling:
+  applications:
+    all:
+      dtm_generation:
+        method: bulldozer
+        save_intermediate_data: false

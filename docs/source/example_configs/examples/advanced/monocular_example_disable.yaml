@@ -1,20 +1,8 @@
+---
+monocular:
+  advanced:
+    activated: false
 
-# Option 1: Specify which pipelines to run. The absence of monocular will disable it.
-pipeline: 
-  - subsampling
-  - surface_modeling
-  - tie_points
-  - formatting
-
-# Option 2: For each pipeline, specify whether to run it or not. Setting monocular to false will disable it.
-pipeline:
-  monocular: false
-  subsampling: true
-  surface_modeling: true
-  tie_points: true
-  filling: false
-  formatting: true
-  merging: false
 
 input:
   sensors:

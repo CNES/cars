@@ -28,7 +28,7 @@ If method is *statistical*:
 +--------------------+-------------+---------+-----------------+---------------+----------+
 | filtering_constant |             | float   | should be >= 0  | 0             | No       |
 +--------------------+-------------+---------+-----------------+---------------+----------+
-| mean_factor        |             | float   | should be >= 0  | 1.3           | No       |
+| mean_factor        |             | float   | should be >= 0  | 1.8           | No       |
 +--------------------+-------------+---------+-----------------+---------------+----------+
 | std_dev_factor     |             | float   | should be >= 0  | 3.0           | No       |
 +--------------------+-------------+---------+-----------------+---------------+----------+
@@ -44,7 +44,7 @@ If method is *small_components*
 +=================================+=============+=========+=================+=================+==========+
 | on_ground_margin                |             | int     |                 | 11              | No       |
 +---------------------------------+-------------+---------+-----------------+-----------------+----------+
-| connection_distance [#scaled]_  |             | float   |                 | None [#scaled]_ | No       |
+| connection_distance [#scaled]_  |             | float   |                 | 3.0 [#scaled]_  | No       |
 +---------------------------------+-------------+---------+-----------------+-----------------+----------+
 | nb_points_threshold             |             | int     |                 | 50              | No       |
 +---------------------------------+-------------+---------+-----------------+-----------------+----------+
@@ -79,5 +79,4 @@ If method is *small_components*
 .. rubric:: Footnotes
 
 .. [#scaled] This parameter is computed at runtime depending on the resolution of the input sensor images. You can still override it in the configuration.
-
 

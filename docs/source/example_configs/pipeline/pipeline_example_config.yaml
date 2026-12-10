@@ -1,8 +1,12 @@
 input:
   sensors:
-    # sensor input images
+    left: path/to/left.tif
+    right: path/to/right.tif
 
-pipeline: auto # use the meta pipeline
+output:
+  directory: results
+
+pipeline: [subsampling, surface_modeling, tie_points, formatting]
 
 subsampling:
   # set the resolutions at which the pipeline will be ran 
@@ -20,4 +24,4 @@ surface_modeling:
       triangulation:
         snap_to_img1: false
       dense_matching:
-        method: census_sgm_default
+        method: pandora_census_sgm_default

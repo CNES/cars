@@ -1,5 +1,6 @@
 ---
 output:
+  epsg: 4326
   resolution:
     value: 0.017
     unit: arcsec

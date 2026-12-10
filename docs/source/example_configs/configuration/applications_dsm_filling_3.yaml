@@ -2,12 +2,12 @@
 applications:
   dsm_filling.create_dtm: # the first application uses bulldozer, creating a DTM
     method: bulldozer
-    classification:
+    fill_classification:
     - "6"
     fill_nodata:
     - "1"
     - "2"
   dsm_filling.use_dtm: # the second application uses the DTM created earlier
     method: border_interpolation
-    classification:
+    fill_classification:
     - "10"

@@ -5,25 +5,64 @@ Running CARS with sensor images as input
 
 The standard configuration uses sensor images as inputs. Additional parameters can be used in inputs configuration :
 
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| Name                         | Description                                                           | Type                        | Default value                 | Required |
-+==============================+=======================================================================+=============================+===============================+==========+
-| *sensors*                    | Stereo sensor images                                                  | dict                        | No                            | Yes      |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *pairing*                    | Association of sensor image to create pairs                           | list of pairs of *sensors*  | No                            | Yes (*)  |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *initial_elevation*          | Low resolution DEM                                                    | string or dict              | No                            | No       |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *roi*                        | Region Of Interest: Vector file path or GeoJson dictionary            | string or dict              | None                          | No       |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *ignore_roi_during_a_priori* | Ignore the roi during a priori computation                            | bool                        | false                         | No       |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *loaders*                    | Input format for image and classification                             | dict                        | cf. Loaders tab               | No       |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *filling*                    | Areas to fill in final result                                         | dict                        | cf. Filling tab               | No       |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
-| *ground_truth_dsm*           | Data to be reprojected from the application ground_truth_reprojection | dict                        | None                          | No       |
-+------------------------------+-----------------------------------------------------------------------+-----------------------------+-------------------------------+----------+
+.. list-table::
+    :header-rows: 1
+
+    * - Name
+      - Description
+      - Type
+      - Default value
+      - Required
+    * - *sensors*
+      - Stereo sensor images
+      - dict
+      - No
+      - Yes
+    * - *pairing*
+      - Association of sensor image to create pairs
+      - list of pairs of *sensors*
+      - No
+      - Yes (*)
+    * - *initial_elevation*
+      - Low resolution DEM
+      - string or dict
+      - No
+      - No
+    * - *roi*
+      - Region Of Interest: Vector file path or GeoJson dictionary
+      - string or dict
+      - None
+      - No
+    * - *ignore_roi_during_a_priori*
+      - Ignore the roi during a priori computation
+      - bool
+      - false
+      - No
+    * - *loaders*
+      - Input format for image and classification
+      - dict
+      - cf. Loaders tab
+      - No
+    * - *filling*
+      - Areas to fill in final result
+      - dict
+      - cf. Filling tab
+      - No
+    * - *ground_truth_dsm*
+      - Data to be reprojected from the application ground_truth_reprojection
+      - dict
+      - None
+      - No
+    * - *land_cover_map*
+      - Global classification map used to select a dense matching configuration
+      - string
+      - global_land_cover_map.tif
+      - No
+    * - *classification_to_configuration_mapping*
+      - Mapping from land cover classes to Pandora configurations
+      - string
+      - config_mapping.json
+      - No
 
 (*) `pairing` is required if there are more than two sensors (see pairing section below)
 
@@ -53,8 +92,6 @@ The standard configuration uses sensor images as inputs. Additional parameters c
         | *mask*                 | Path to the binary mask                                                                                                         | string, dict   | None          | No       |
         +------------------------+---------------------------------------------------------------------------------------------------------------------------------+----------------+---------------+----------+
         | *classification*       | Path to the classification image or dictionary readable by a sensor loader                                                      | string, dict   | None          | No       |
-        +------------------------+---------------------------------------------------------------------------------------------------------------------------------+----------------+---------------+----------+
-        | *regularization_mask*  | Path to the regularization mask, used in surface modeling                                                                       | string, dict   | None          | No       |
         +------------------------+---------------------------------------------------------------------------------------------------------------------------------+----------------+---------------+----------+
 
         In most cases, only the file path is required for each of these parameters and CARS will know how to read each file :
@@ -175,7 +212,7 @@ The standard configuration uses sensor images as inputs. Additional parameters c
 
     .. tab:: Initial Elevation
 
-        The attribute contains all informations about initial elevation: dem path, geoid path and default altitudes.
+        The attribute contains the initial elevation DEM and geoid paths.
         The initial elevation provided by a user will be used for the first resolution.
         Subsequent resolutions will use the `DEMs Min/Median/Max` generated by the previous resolution as their initial elevation.
 
@@ -186,33 +223,17 @@ The standard configuration uses sensor images as inputs. Additional parameters c
         +-----------------------+----------------------------------------------------------------------------+--------+----------------------+----------------------+----------+
         | *geoid*               | Path to geoid file                                                         | string |                      | CARS internal geoid  | No       |
         +-----------------------+----------------------------------------------------------------------------+--------+----------------------+----------------------+----------+
-        | *altitude_delta_min*  | Constant delta in altitude (meters) between *dem_median* and *dem_min*     | int    | should be > 0        | None                 | No       |
-        +-----------------------+----------------------------------------------------------------------------+--------+----------------------+----------------------+----------+
-        | *altitude_delta_max*  | Constant delta in altitude (meters) between *dem_max* and *dem_median*     | int    | should be > 0        | None                 | No       |
-        +-----------------------+----------------------------------------------------------------------------+--------+----------------------+----------------------+----------+
 
         See section :ref:`download_srtm_tiles` to download 90-m SRTM DEM.
         If no DEM path is provided, the `SIFT` matches will be used to reduce the disparity for the first resolution.
 
         If no geoid is provided, the default cars geoid is used (egm96).
 
-        If no altitude delta is provided, the `dem_min` and `dem_max` generated with sparse matches will be used.
-
-        The altitude deltas are used following this formula:
-
-        .. code-block:: python
-
-            dem_min = initial_elevation - altitude_delta_min
-            dem_max = initial_elevation + altitude_delta_max
-
-        .. warning::  DEM path is mandatory for the use of the altitude deltas.
-
-
         Initial elevation can be provided as a dictionary with a field for each parameter, for example:
 
         .. include-cars-config:: ../../example_configs/configuration/inputs_initial_elevation_1
 
-        Alternatively, it can be set as a string corresponding to the DEM path, in which case default values for the geoid and the default altitude are used.
+        Alternatively, it can be set as a string corresponding to the DEM path, in which case the default geoid is used.
 
         .. include-cars-config:: ../../example_configs/configuration/inputs_initial_elevation_2
 
@@ -234,15 +255,9 @@ The standard configuration uses sensor images as inputs. Additional parameters c
 
         .. include-cars-config:: ../../example_configs/configuration/inputs_roi_1
 
-        If the *debug_with_roi* advanced parameter (see dedicated tab) is enabled, the tiling of the entire image is kept but only the tiles intersecting
-        the ROI are computed.
-
-        MultiPolygon feature is only useful if the parameter *debug_with_roi* is activated, otherwise the total footprint of the
-        MultiPolygon will be used as ROI.
-
         By default epsg 4326 is used. If the user has defined a polygon in a different reference system, the "crs" field must be specified.
 
-        Example of the *debug_with_roi* mode utilizing an "roi" parameter of type MultiPolygon as a feature and a specific EPSG.
+        Example of an "roi" parameter of type MultiPolygon as a feature and a specific EPSG.
 
         .. include-cars-config:: ../../example_configs/configuration/inputs_roi_2
 
@@ -436,4 +451,3 @@ The standard configuration uses sensor images as inputs. Additional parameters c
         Example:
 
         .. include-cars-config:: ../../example_configs/configuration/input_ground_truth_dsm
-

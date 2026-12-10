@@ -22,7 +22,7 @@ Triangulating the sights and get for each point of the reference image a latitud
 +--------------------------------------+--------------------------------------------------------------------------------------------------------------------+----------------+--------------------------------------+------------------------------+----------+
 | z_inf_sup_bh_approximation           | The method to use for z_inf, z_sup triangulation                                                                   | boolean        |                                      | true                         | No       |
 +--------------------------------------+--------------------------------------------------------------------------------------------------------------------+----------------+--------------------------------------+------------------------------+----------+
-| performance_map_affine_normalization | Affine normalization coefficients [a, b] applied to performance map values as a * x + b                            | list of number | a > 0                                | [1, 0]                       | No       |
+| performance_map_affine_normalization | Affine normalization coefficients [a, b] applied to performance map values as a * x + b                            | list of number | a > 0                                | [0.224391, 1.225126]         | No       |
 +--------------------------------------+--------------------------------------------------------------------------------------------------------------------+----------------+--------------------------------------+------------------------------+----------+
 
 **Example**
