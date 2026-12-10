@@ -28,7 +28,9 @@ You can find the shift values applied to the initial elevation in ``metadata.jso
 +=====================================+=================================================================================+============+======================================+=========================+==========+
 | method                              | Method for dem_generation                                                       | string     | "bulldozer_on_raster"                | "bulldozer_on_raster"   | No       |
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
-| height_margin [#scaled]_            | Height margin [margin min, margin max], in meter                                | int        |                                      | 5 [#scaled]_            | No       |
+| height_margin [#scaled]_            | Height margin in meters: one value for both DEMs, or                            | int, float |                                      | 20 [#scaled]_           | No       |
+|                                     | [min_height_margin, max_height_margin] for separate margins.                    | or list    |                                      |                         |          |
+|                                     | The minimum margin is subtracted; the maximum margin is added.                  |            |                                      |                         |          |
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
 | min_dem                             | Min value that has to be reached by dem_min                                     | int        | should be < 0                        | -500                    | No       |
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
@@ -40,7 +42,7 @@ You can find the shift values applied to the initial elevation in ``metadata.jso
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
 | save_intermediate_data              | Save DEM as TIF                                                                 | boolean    |                                      | false                   | No       |
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
-| margin [#scaled]_                   | Margin to use on the border of dem: [factor_of_dem_size, margin_in_meters]      | list       | should be > 0                        | [0.2, None [#scaled]_ ] | No       |
+| margin [#scaled]_                   | Margin to use on the border of dem: [factor_of_dem_size, margin_in_meters]      | list       | should be > 0                        | [0.1, 500] [#scaled]_   | No       |
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
 | fillnodata_max_search_distance      | Max search distance for rasterio fill nodata                                    | int        | should be > 0                        | 50                      | No       |
 +-------------------------------------+---------------------------------------------------------------------------------+------------+--------------------------------------+-------------------------+----------+
@@ -69,5 +71,4 @@ You can find the shift values applied to the initial elevation in ``metadata.jso
 
 .. rubric:: Footnotes
 
-.. [#scaled] This parameter is computed at runtime depending on the resolution of the input sensor images. You can still override it in the configuration.
-
+.. [#scaled] The values shown assume a scaling coefficient of 1. Resolution defaults to ``0.5 * scaling_coeff``, height margin to ``20 * sqrt(scaling_coeff)``, and margin to ``[0.1, 500 * sqrt(scaling_coeff)]``. These parameters can be overridden.

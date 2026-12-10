@@ -5,7 +5,7 @@ Subsampling
 
 The subsampling pipeline takes sensor images as inputs and generates subsampled versions at the resolutions specified in the configuration.
 A sensor image may be accompanied by classifications, which will also be downsampled.
-The list of resolutions this pipeline outputs is the list that will be used in the meta pipeline.
+The list of resolutions this pipeline outputs is the list that will be used in the default pipeline.
 
 This pipeline does not run at multiple resolutions.
 

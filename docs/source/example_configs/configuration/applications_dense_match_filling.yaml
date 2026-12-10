@@ -2,7 +2,7 @@
 applications:
   dense_match_filling:
     method: zero_padding
-    classification:
+    fill_classification:
     - "3"
     - "5"
     save_intermediate_data: true

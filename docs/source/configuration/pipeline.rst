@@ -4,17 +4,17 @@ Pipeline
 ========
 
 The pipeline field allows you to configure which pipeline should be ran, and how.
-It makes it possible to choose to run only part of the meta pipeline, or even a single standalone pipeline.
-If set to `auto`, a list or a dict, the meta pipeline will be ran.
+It makes it possible to choose to run only part of the default pipeline, or even a single standalone pipeline.
+If omitted, or set to a list or a dict, the default pipeline will be run.
 
 +----------------+-----------------------+------------------------+---------------+
 | Name           | Description           | Type                   | Default value |
 +================+=======================+========================+===============+
-| *pipeline*     | The pipeline to use   | str, list[str], dict   | "auto"        |
+| *pipeline*     | The pipeline to use   | str, list[str], dict   | omitted       |
 +----------------+-----------------------+------------------------+---------------+
 
-Below is a diagram representing a simplified version of the meta pipeline, 
-as well as a short summary of each pipeline's function in the meta pipeline.
+Below is a diagram representing a simplified version of the default pipeline,
+as well as a short summary of each pipeline's function in the default pipeline.
 Each of them can be called by themselves, provided the right inputs.
 
 .. image:: ../images/meta_pipeline_simplified.png
@@ -55,10 +55,10 @@ They can be set using a key with the pipeline name at the root of the configurat
 
 .. include-cars-config:: ../example_configs/pipeline/pipeline_example_config
 
-Meta pipeline
--------------
+Default pipeline
+----------------
 
-    The Meta pipeline is the name given to CARS's default pipeline, who itself makes calls to all the other pipelines following the schema provided above.
+    CARS's default pipeline calls the other pipelines following the schema provided above.
     By setting a list of pipelines in the ``pipeline`` field, you can control which pipelines will be ran exactly.
 
     When the optional CARS Monocular plugin is installed, CARS also enables the
@@ -75,7 +75,7 @@ Meta pipeline
 
     .. image:: ../images/meta_pipeline_list_1.png
 
-    Using the configuration below, CARS will use the merging part of the meta pipeline, fill the DSM created as a result, and format it. Because a dict is used, every pipeline is specified.
+    Using the configuration below, CARS will use the merging part of the default pipeline, fill the DSM created as a result, and format it. Because a dict is used, every pipeline is specified.
 
     .. include-cars-config:: ../example_configs/pipeline/meta_pipeline_list_2
 

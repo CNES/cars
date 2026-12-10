@@ -43,7 +43,7 @@ Then, you have to register it in the pipeline registry with the decorator.
 If you develop it throw a plugin, you have to make sure that the plugin use the right entry point in its setup.py file.
 Then, you can select your pipeline in the configuration file.
 
-Currently, added pipelines can not extend meta pipeline. It should be a standalone pipeline.
+Currently, added pipelines can not extend the default pipeline. They should be standalone pipelines.
 You can define you own input data and output data, throw existing or new product levels.
 
 Can I use more than one orchestrator ?

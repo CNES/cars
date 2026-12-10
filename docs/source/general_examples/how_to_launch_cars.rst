@@ -11,7 +11,7 @@ How to launch CARS
 
     cars -h
 
-    usage: cars [-h] [--loglevel {DEBUG,INFO,PROGRESS,WARNING,ERROR,CRITICAL}] [--logtype {human,plain}] [--version] conf
+    usage: cars [-h] [--loglevel {DEBUG,INFO,PROGRESS,WARNING,ERROR,CRITICAL}] [--check] [--logtype {human,plain}] [--version] conf
 
     CARS: CNES Algorithms to Reconstruct Surface
 
@@ -26,6 +26,7 @@ How to launch CARS
                             Log output type (default: human).
                             'human' enables the interactive progress UI
                             'plain' disables the progress UI and writes all logs to stdout (level configured by --loglevel)
+      --check, -c           Check configuration and generate a report
       --version, -v         show program's version number and exit
 
 CARS cli takes only one ``.json`` or ``.yaml`` (or ``.yml``) file as command line argument:

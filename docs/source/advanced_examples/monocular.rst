@@ -133,8 +133,10 @@ Disabling Monocular
 -------------------
 
 While the plugin is automatically detected and run if installed, there may be cases where you want to disable it.
-To do so, manually specifying the ``pipeline`` parameter is required.
+Set ``monocular.advanced.activated`` to ``false`` to disable it.
 
-Below is an example of a configuration file that disables monocular:
+Below is a configuration file that disables monocular and selects the
+pipelines to run:
+
 
 .. include-cars-config:: ../example_configs/examples/advanced/monocular_example_disable

@@ -18,7 +18,7 @@ Fill classified values or missing values with one the three avalable methods.
 +-------------------------------------+---------------------------------+---------+----------------------------------------------------------+--------------------+----------+
 | Name                                | Description                     | Type    | Available value                                          | Default value      | Required |
 +=====================================+=================================+=========+==========================================================+====================+==========+
-| method                              | Method for hole detection       | string  | "exogenous_filling", "bulldozer", "border_interpolation" |                    | Yes      |
+| method                              | Method for hole detection       | string  | See methods below                                        | "bulldozer"        | No       |
 +-------------------------------------+---------------------------------+---------+----------------------------------------------------------+--------------------+----------+
 | save_intermediate_data              | Save disparity map              | boolean |                                                          | False              | No       |
 +-------------------------------------+---------------------------------+---------+----------------------------------------------------------+--------------------+----------+
@@ -31,13 +31,13 @@ Method "exogenous_filling" fills with altitude of exogenous data (DEM/geoid).
 +-------------------------------------+----------------------------------------------------+-------------+-------------------------+--------------------+----------+
 | Name                                | Description                                        | Type        | Available value         | Default value      | Required |
 +=====================================+====================================================+=============+=========================+====================+==========+
-| fill_classification                 | Values of classes to fill                          | List[str]   |                         | "nodata"           | No       |
+| fill_classification                 | Values of classes to fill                          | List[str]   |                         | None               | No       |
 +-------------------------------------+----------------------------------------------------+-------------+-------------------------+--------------------+----------+
 | fill_nodata                         | Values of the invalidity_mask to fill              | List[str]   |                         | None               | No       |
 +-------------------------------------+----------------------------------------------------+-------------+-------------------------+--------------------+----------+
 | fill_with_geoid                     | Classes to fill with geoid                         | List[str]   |                         | None               | No       |
 +-------------------------------------+----------------------------------------------------+-------------+-------------------------+--------------------+----------+
-| interpolation_method                | Interpolation method for DEM and geoid resampling  | List[str]   | "bilinear", "cubic"     | "bilinear"         | No       |
+| interpolation_method                | Interpolation method for DEM and geoid resampling  | str         | "bilinear", "cubic"     | "bilinear"         | No       |
 +-------------------------------------+----------------------------------------------------+-------------+-------------------------+--------------------+----------+
 
 
@@ -48,7 +48,7 @@ Method "bulldozer" converts the DSM to a DTM and fills the pixels with the outpu
 +-------------------------------------+---------------------------------------+-----------+-------------------------+--------------------+----------+
 | Name                                | Description                           | Type      | Available value         | Default value      | Required |
 +=====================================+=======================================+===========+=========================+====================+==========+
-| fill_classification                 | Values of classes to fill             | List[str] |                         | "nodata"           | No       |
+| fill_classification                 | Values of classes to fill             | List[str] |                         | None               | No       |
 +-------------------------------------+---------------------------------------+-----------+-------------------------+--------------------+----------+
 | fill_nodata                         | Values of the invalidity_mask to fill | List[str] |                         | None               | No       |
 +-------------------------------------+---------------------------------------+-----------+-------------------------+--------------------+----------+
@@ -61,7 +61,7 @@ Method "border_interpolation" use the border of every component to compute the a
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
 | Name                                | Description                              | Type      | Available value         | Default value      | Required |
 +=====================================+==========================================+===========+=========================+====================+==========+
-| fill_classification                 | Values of classes to fill                | List[str] |                         | "nodata"           | No       |
+| fill_classification                 | Values of classes to fill                | List[str] |                         | None               | No       |
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
 | fill_nodata                         | Values of the invalidity_mask to fill    | List[str] |                         | None               | No       |
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
@@ -79,7 +79,7 @@ Method "interpolation" reconstruct invalid or missing pixels in a raster by inte
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
 | Name                                | Description                              | Type      | Available value         | Default value      | Required |
 +=====================================+==========================================+===========+=========================+====================+==========+
-| fill_classification                 | Values of classes to fill                | List[str] |                         | "nodata"           | No       |
+| fill_classification                 | Values of classes to fill                | List[str] |                         | None               | No       |
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
 | fill_nodata                         | Values of the invalidity_mask to fill    | List[str] |                         | None               | No       |
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
@@ -87,9 +87,6 @@ Method "interpolation" reconstruct invalid or missing pixels in a raster by inte
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
 | margin                              | The margin used for tiling               | int       |                         | 100                | No       |
 +-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
-| percentile                          | Percentile of border taken for altitude  | float     |                         | 10                 | No       |
-+-------------------------------------+------------------------------------------+-----------+-------------------------+--------------------+----------+
-
 
 .. note::
     - If the keyword "nodata" is added to the classification parameter, nodata pixels of the classification will be filled. If no classification is given, nodata pixels of DSM will be filled.

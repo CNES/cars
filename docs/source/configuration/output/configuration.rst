@@ -202,6 +202,24 @@ Output configuration
 
         **Dictionary format**
 
+        .. list-table:: Resolution parameters
+            :header-rows: 1
+
+            * - Name
+              - Description
+              - Type
+              - Required
+            * - value
+              - Scalar or two-dimensional resolution
+              - int, float or list
+              - Yes
+            * - unit
+              - Unit of the resolution
+              - str
+              - Yes
+
+        An output EPSG must be specified when a unit is provided.
+
         .. include-cars-config:: ../../example_configs/configuration/output_resolution_2
 
         Supported units are:

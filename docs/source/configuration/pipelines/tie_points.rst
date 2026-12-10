@@ -3,12 +3,12 @@
 Tie Points
 ==========
 
-This pipeline extracts sparse tie points between two sensor images. It is used to improve geometric alignment during ``surface_modeling`` in the meta pipeline.
+This pipeline extracts sparse tie points between two sensor images. It is used to improve geometric alignment during ``surface_modeling`` in the default pipeline.
 
 Allowed inputs
 --------------
 
-Tie points takes a single pair of sensor images as input, as shown in the :ref:`input <input>` section of the documentation. Optionally, it can also take a `rectification grid` when called alone. The meta pipeline will make use of this optional input in order to not have to compute the rectification grid twice (once in surface_modeling and once in tie_points).
+Tie points takes a single pair of sensor images as input, as shown in the :ref:`input <input>` section of the documentation. Optionally, it can also take a `rectification grid` when called alone. The default pipeline will make use of this optional input in order to not have to compute the rectification grid twice (once in surface_modeling and once in tie_points).
 
 To specify rectification grids when using this pipeline alone, use the ``rectification_grid`` field in ``input``:
 
@@ -45,14 +45,10 @@ Advanced Parameters
       - Name of the geometry plugin to use and optional parameters (see :ref:`geometry plugin <geometry_plugin>`)
       - str or dict
       - "SharelocGeometry"
-    * - resampling_tile_width
-      - Width of the tiles used for resampling and SIFT computation, in pixels
-      - int
-      - 5000
-    * - resampling_tile_height
-      - Height of the tiles used for resampling and SIFT computation, in pixels
-      - int
-      - 60
+    * - epipolar_roi_margin_factor
+      - Fractional margin added to the epipolar region of interest
+      - float
+      - 0.2
 
 Below is an example configuration for this pipeline :
 

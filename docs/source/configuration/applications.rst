@@ -62,6 +62,7 @@ Application parameters
    applications/oversampling
    applications/dsm_merging
    applications/sensors_subsampling
+   applications/dtm_generation
 
 
 The default configuration can be different for the first resolution, the intermediate resolution(s) and the last resolution. 
